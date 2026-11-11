@@ -1,0 +1,19 @@
+# Python virtual environments
+.venv/
+**/.venv/
+venv/
+**/venv/
+
+# Python caches
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local editor and Codex files
+.vscode/
+.agents/
+
+# OS files
+.DS_Store
+Thumbs.db
