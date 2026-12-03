@@ -36,7 +36,7 @@ def main():
         raise FileNotFoundError("robo1_getup_ppo.zip is missing. Train or pretrain first.")
 
     env = Robo1GetupEnv("robo1.xml")
-    model = PPO.load("robo1_getup_ppo", env=env, device="cpu")
+    model = PPO.load("ppo-output/robo1_getup_ppo", env=env, device="cpu")
     for pose in ("roll_pos", "roll_neg", "pitch_pos", "pitch_neg"):
         best, final_info = eval_pose(model, pose)
         print("pose", pose)

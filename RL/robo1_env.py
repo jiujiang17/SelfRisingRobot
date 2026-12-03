@@ -107,9 +107,8 @@ class Robo1GetupEnv(gym.Env):
         self.prev_upright = 0.0
 
     def _compute_standing_height(self):
-        """用临时 data 仿真 settle_steps 步，估计站立参考高度。
-
-        返回 foot 原点的世界 Z 坐标（米），不是最低点高度；不修改 self.data。
+        """用临时仿真让直立机器人自然落地一段时间，
+        并返回 foot body 原点的世界 Z 坐标作为站立参考高度。
         """
         data = mujoco.MjData(self.model)
         data.qpos[:] = 0.0
@@ -128,9 +127,7 @@ class Robo1GetupEnv(gym.Env):
         return float(data.xpos[self.foot_body_id, 2])#返回的是foot_body原点在世界坐标的z坐标
 
     def _set_fixed_fallen_pose(self, pose_name=None):
-        """设置倒地状态，将舵机目标归零，再仿真 settle_steps 步。
-
-        pose_name 为预设姿态名称；None 或空字符串沿用当前名称。无返回值。
+        """先把机器人直接摆成躺着的姿态，再让它从一定高度的初始位置自然掉落、接触地面。
         """
         self.data.qpos[:] = 0.0#self.data.qpos[:]是按顺序保存每个关节的信息，按照 XML 中关节在 body 树里的顺序，坐标是该body的原点
         self.data.qvel[:] = 0.0

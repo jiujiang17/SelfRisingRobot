@@ -1,10 +1,18 @@
 # 对 robo1_env 代码的理解
 
-1. 当前模型的 `qpos`、`qvel` 布局与 `xpos` 的含义。
-2. 查 body 编号、关节编号和数据地址，读取 `qpos/qvel`。
-3. `mujoco.mj_forward()` 与 `mujoco.mj_step()` 的区别。
+1. Gymnasium 规定或识别的命名。
+2. 当前模型的 `qpos`、`qvel` 布局与 `xpos`、`xmat` 的含义。
+3. 查 body 编号、关节编号和数据地址，读取 `qpos/qvel`。
+4. `mujoco.mj_forward()` 与 `mujoco.mj_step()` 的区别。
 
-## 当前模型的 qpos、qvel 布局与 xpos 的含义
+## 1. Gymnasium 规定或识别的命名
+
+- 固定命名：`action_space`、`observation_space`、`reset()`、`step()`。
+- 识别命名：`metadata`、`np_random`。
+- `reset()` 返回 `(observation, info)`；`step()` 返回 `(observation, reward, terminated, truncated, info)`。
+- 其余属性和辅助方法由作者自定义。
+
+## 2. 当前模型的 qpos、qvel 布局与 xpos、xmat 的含义
 
 评级：待填写
 
@@ -32,7 +40,27 @@
 
 `data.xpos[body_id]`：该 body 原点当前的世界坐标 `[x, y, z]`，单位为米。
 
-## 查编号和地址，读取 qpos、qvel
+`data.xmat[body_id]`：该 body 局部坐标系相对世界坐标系的旋转矩阵，以 9 个数保存，可用 `.reshape(3, 3)` 变为 `3×3` 矩阵；它只描述方向，不包含位移。
+
+### 旋转矩阵的理解
+
+设：
+
+```text
+a = P b
+```
+
+`b` 是物体局部坐标系中的向量，`a` 是旋转后在世界坐标系中的向量，`P` 是旋转矩阵：
+
+```text
+P = [r11 r12 r13
+     r21 r22 r23
+     r31 r32 r33]
+```
+
+第一行表示局部三个轴在世界 X 方向上的投影，第二、三行分别表示在世界 Y、Z 方向上的投影。因此，`P` 的每一行与 `b` 做点积，就把 `b` 在三个局部轴上的分量合成为对应的世界坐标分量。旋转矩阵只改变方向，位移由 `xpos` 表示。
+
+## 3. 查编号和地址，读取 qpos、qvel
 
 以本模型的 foot 自由关节为例：
 
@@ -50,7 +78,7 @@ velocity = self.data.qvel[qvel_adr : qvel_adr + 6]      # free：平移速度3�
 
 只有 `mj_name2id()` 是函数，另外三个是地址数组。上述 body 必须自身有关节；hinge 关节只读取 `qpos[qpos_adr]` 和 `qvel[qvel_adr]` 各一个数。
 
-## mj_forward 与 mj_step
+## 4. mj_forward 与 mj_step
 
 `mj_forward()` 会根据当前的：
 

@@ -15,7 +15,7 @@ def main():
 
     fallen_poses = (args.pose,) if args.pose is not None else DEFAULT_FALLEN_POSES
     env = Robo1GetupEnv("robo1.xml", fallen_poses=fallen_poses)
-    model = PPO.load("robo1_getup_ppo")
+    model = PPO.load("ppo-output/robo1_getup_ppo")
     reset_options = {"pose": args.pose} if args.pose is not None else None
     obs, info = env.reset(options=reset_options)
     print("initial pose:", info["pose"])
